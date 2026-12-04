@@ -6,34 +6,42 @@ service cloud.firestore {
     function activeStaff() {
       return signedIn() && exists(userPath(request.auth.uid))
         && get(userPath(request.auth.uid)).data.active == true
-        && get(userPath(request.auth.uid)).data.role in ['super_admin','content_dean','content_associate'];
+        && get(userPath(request.auth.uid)).data.role in ['super_admin','content_dean','content_associate','content_approver'];
     }
     function contentDean() {
       return activeStaff() && get(userPath(request.auth.uid)).data.role in ['super_admin','content_dean'];
+    }
+    function contentApprover() {
+      return activeStaff() && get(userPath(request.auth.uid)).data.role in ['super_admin','content_dean','content_approver'];
     }
     match /authorisedUsers/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list: if false;
       allow create: if contentDean()
-        && request.resource.data.role == 'content_associate'
+        && request.resource.data.role in ['content_associate','content_approver']
         && request.resource.data.active == true
         && request.resource.data.email is string
         && request.resource.data.displayName is string
         && request.resource.data.allowedTools == ['content-management']
         && request.resource.data.createdBy == request.auth.uid;
       allow update: if contentDean()
-        && resource.data.role == 'content_associate'
-        && request.resource.data.role == 'content_associate'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active','displayName','email','allowedTools']);
-      allow delete: if contentDean() && resource.data.role == 'content_associate';
+        && resource.data.role in ['content_associate','content_approver']
+        && request.resource.data.role in ['content_associate','content_approver']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active','role','displayName','email','allowedTools']);
+      allow delete: if contentDean() && resource.data.role in ['content_associate','content_approver'];
     }
     match /contentItems/{itemId} {
-      allow read: if resource.data.status == 'published' || (activeStaff() && (contentDean() || resource.data.createdBy == request.auth.uid));
+      allow read: if resource.data.status == 'published'
+        || (activeStaff() && (contentDean() || contentApprover() || resource.data.createdBy == request.auth.uid));
       allow create: if activeStaff()
         && request.resource.data.status == 'draft'
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.keys().hasOnly(['type','title','noticeNumber','category','applicability','academicYear','date','summary','status','createdBy','createdByEmail','createdByName','createdAt','fileName','filePath']);
       allow update: if contentDean()
+        || (contentApprover() && resource.data.status == 'draft'
+            && request.resource.data.status in ['published','rejected']
+            && request.resource.data.reviewedBy == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewNote','reviewedBy','reviewedByEmail','reviewedAt','publishedAt']))
         || (activeStaff() && resource.data.createdBy == request.auth.uid
             && resource.data.status == 'draft'
             && request.resource.data.status == 'draft'

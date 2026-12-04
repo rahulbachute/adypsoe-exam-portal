@@ -22,7 +22,7 @@
 
 ## Content record lifecycle
 - New submissions are created with status `draft`.
-- Only `super_admin` and `content_dean` can change status to `published` or `rejected`.
+- Only `super_admin`, `content_dean` and Dean-authorised `content_approver` users can change status to `published` or `rejected`.\n- The Dean can grant approval authority to any person with a verified Google account, identified by their Firebase UID.
 - Published notices appear on `notices.html` and the homepage.
 - Published timetables appear on `timetable.html`.
 - A rejection reason is saved as review feedback for the submitter.

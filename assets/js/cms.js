@@ -33,7 +33,7 @@ async function refresh(){
 async function setStatus(id,status){
  const note=status==="rejected"?prompt("Reason for rejection (visible to submitter):"):"";
  if(status==="rejected"&&note===null)return;
- await updateDoc(doc(db,"contentItems",id),{status,reviewNote:note||"",reviewedBy:currentUser.uid,reviewedAt:serverTimestamp(),publishedAt:status==="published"?serverTimestamp():null});
+ await updateDoc(doc(db,"contentItems",id),{status,reviewNote:note||"",reviewedBy:currentUser.uid,reviewedByEmail:currentUser.email||"",reviewedAt:serverTimestamp(),publishedAt:status==="published"?serverTimestamp():null});
  await refresh();say(status==="published"?"Content approved and published.":"Submission rejected; feedback saved.");
 }
 $("cms-signin").addEventListener("click",async()=>{try{await signInWithPopup(auth,provider)}catch(e){say(e.message)}});
@@ -61,7 +61,7 @@ $("cms-pending").addEventListener("click",async e=>{
  try{if(approve)await setStatus(approve.dataset.approve,"published");if(reject)await setStatus(reject.dataset.reject,"rejected")}catch(err){say("Review action failed: "+err.message)}
 });
 $("cms-user-form").addEventListener("submit",async e=>{
- e.preventDefault();const fd=new FormData(e.currentTarget),uid=String(fd.get("uid")).trim(),email=String(fd.get("email")).trim().toLowerCase(),displayName=String(fd.get("displayName")).trim();
+ e.preventDefault();const fd=new FormData(e.currentTarget),uid=String(fd.get("uid")).trim(),email=String(fd.get("email")).trim().toLowerCase(),displayName=String(fd.get("displayName")).trim(),role=String(fd.get("role"));
  if(!uid||!email||!displayName)return;
  try{await setDoc(doc(db,"authorisedUsers",uid),{active:true,role:"content_associate",displayName,email,allowedTools:["content-management"],createdBy:currentUser.uid,createdAt:serverTimestamp()});
  $("cms-user-message").textContent="Associate authorised. They can now sign in and submit drafts.";e.currentTarget.reset();}
@@ -73,10 +73,10 @@ onAuthStateChanged(auth,async user=>{
  try{
   if(!user.emailVerified)throw new Error("A verified Google account is required.");
   const snap=await getDoc(doc(db,"authorisedUsers",user.uid));if(!snap.exists())throw new Error("This account has not been authorised for content management.");
-  currentAccess=snap.data();if(currentAccess.active!==true||!["super_admin","content_dean","content_associate"].includes(currentAccess.role))throw new Error("Your account does not have content-management permission.");
+  currentAccess=snap.data();if(currentAccess.active!==true||!["super_admin","content_dean","content_associate","content_approver"].includes(currentAccess.role))throw new Error("Your account does not have content-management permission.");
   $("cms-login").classList.add("cms-hidden");$("cms-workspace").classList.remove("cms-hidden");
   $("cms-user").textContent=currentAccess.displayName||user.email;$("cms-role").textContent=currentAccess.role==="content_associate"?"Associate – submissions require Dean approval":"Dean / Content Administrator";
   if(isDean()){$("cms-review").classList.remove("cms-hidden");$("cms-users").classList.remove("cms-hidden");$("queue-heading").textContent="All my submissions and drafts"}
-  say("Signed in and authorised. All associate submissions require Dean approval before publication.");await refresh();
+  say("Signed in and authorised. All associate submissions require approval by a Dean or a person delegated by the Dean.");await refresh();
  }catch(err){currentAccess=null;say(err.message);await signOut(auth);$("cms-login").classList.remove("cms-hidden")}
 });

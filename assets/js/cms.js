@@ -8,7 +8,8 @@ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),s
 provider.setCustomParameters({prompt:"select_account"});
 let currentAccess=null,currentUser=null;
 const deanRoles=["super_admin","content_dean"];
-const isDean=()=>!!currentAccess&&deanRoles.includes(currentAccess.role);\nconst canApprove=()=>isDean()||currentAccess?.role==="content_approver";
+const isDean=()=>!!currentAccess&&deanRoles.includes(currentAccess.role);
+const canApprove=()=>isDean()||currentAccess?.role==="content_approver";
 function say(s){message.textContent=s}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function dateLabel(v){if(!v)return "";const d=new Date(v+"T00:00:00");return Number.isNaN(d.getTime())?v:d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});}
@@ -26,7 +27,7 @@ async function getItems(forDean){
 }
 async function refresh(){
  const own=await getItems(false);$("cms-items").innerHTML=own.length?own.map(x=>itemCard(x,x.id)).join(""):'<p class="cms-note">You have not submitted any content yet.</p>';
- if(isDean()){
+ if(canApprove()){
   const pending=await getItems(true);$("cms-pending").innerHTML=pending.length?pending.map(x=>itemCard(x,x.id,true)).join(""):'<p class="cms-note">No submissions are awaiting approval.</p>';
  }
 }
@@ -65,7 +66,7 @@ $("cms-pending").addEventListener("click",async e=>{
 $("cms-user-form").addEventListener("submit",async e=>{
  e.preventDefault();const fd=new FormData(e.currentTarget),uid=String(fd.get("uid")).trim(),email=String(fd.get("email")).trim().toLowerCase(),displayName=String(fd.get("displayName")).trim(),role=String(fd.get("role"));
  if(!uid||!email||!displayName)return;
- try{await setDoc(doc(db,"authorisedUsers",uid),{active:true,role:"content_associate",displayName,email,allowedTools:["content-management"],createdBy:currentUser.uid,createdAt:serverTimestamp()});
+ try{await setDoc(doc(db,"authorisedUsers",uid),{active:true,role,displayName,email,allowedTools:["content-management"],createdBy:currentUser.uid,createdAt:serverTimestamp()});
  $("cms-user-message").textContent="Associate authorised. They can now sign in and submit drafts.";e.currentTarget.reset();}
  catch(err){$("cms-user-message").textContent="Could not authorise associate: "+err.message;}
 });
@@ -78,7 +79,8 @@ onAuthStateChanged(auth,async user=>{
   currentAccess=snap.data();if(currentAccess.active!==true||!["super_admin","content_dean","content_associate","content_approver"].includes(currentAccess.role))throw new Error("Your account does not have content-management permission.");
   $("cms-login").classList.add("cms-hidden");$("cms-workspace").classList.remove("cms-hidden");
   $("cms-user").textContent=currentAccess.displayName||user.email;$("cms-role").textContent=currentAccess.role==="content_associate"?"Associate – upload drafts only":currentAccess.role==="content_approver"?"Content Approver – review, approve and publish":"Dean / Content Administrator";
-  if(canApprove()){$("cms-review").classList.remove("cms-hidden");$("queue-heading").textContent="My submissions and drafts"}\n  if(isDean())$("cms-users").classList.remove("cms-hidden");
+  if(canApprove()){$("cms-review").classList.remove("cms-hidden");$("queue-heading").textContent="My submissions and drafts"}
+  if(isDean())$("cms-users").classList.remove("cms-hidden");
   say("Signed in and authorised. Associate submissions require approval by the Dean or a person delegated by the Dean.");await refresh();
  }catch(err){currentAccess=null;say(err.message);await signOut(auth);$("cms-login").classList.remove("cms-hidden")}
 });

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head><base target="_top"><meta charset="utf-8"></head>
+<body>
+<script>
+(function () {
+  function send(message) {
+    window.parent.postMessage(message, '*');
+  }
+  window.addEventListener('message', function (event) {
+    if (event.source !== window.parent || !event.data || event.data.type !== 'CMS_BRIDGE_REQUEST') return;
+    var requestId = event.data.requestId;
+    var payload = event.data.payload || {};
+    google.script.run
+      .withSuccessHandler(function (response) {
+        send({type:'CMS_BRIDGE_RESPONSE', requestId:requestId, response:response});
+      })
+      .withFailureHandler(function (error) {
+        send({type:'CMS_BRIDGE_RESPONSE', requestId:requestId, response:{ok:false,error:String(error && error.message || error)}});
+      })
+      .bridgeRequest(payload);
+  });
+  send({type:'CMS_BRIDGE_READY'});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Content Management | ADYPSOE</title><link rel="stylesheet" href="assets/css/style.css">
+<style>
+.cms-wrap{max-width:1040px;margin:auto}.cms-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.cms-card{border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}.cms-card h2{font:700 19px Manrope;color:var(--navy);margin:0 0 14px}.cms-form{display:grid;gap:12px}.cms-form label{display:grid;gap:5px;font-size:13px;font-weight:700;color:var(--navy)}.cms-form input,.cms-form select,.cms-form textarea{width:100%;padding:11px 12px;border:1px solid #ccd6e2;border-radius:8px;font:inherit;font-size:13px}.cms-form textarea{min-height:85px}.cms-actions{display:flex;gap:8px;flex-wrap:wrap}.cms-btn{border:0;border-radius:8px;padding:10px 15px;background:var(--navy);color:white;font-weight:700;cursor:pointer}.cms-btn.secondary{background:#eaf1f8;color:var(--navy)}.cms-btn.danger{background:#9b3038}.cms-item{border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}.cms-item h3{font-size:15px;margin:0 0 5px;color:var(--navy)}.cms-meta{font-size:12px;color:var(--muted);margin-bottom:8px}.cms-status{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:#f5edda;color:#75591f}.cms-status.published{background:#e3f3e9;color:#21633a}.cms-status.rejected{background:#f9e7e7;color:#8a2525}.cms-hidden{display:none!important}.cms-note{font-size:12px;color:var(--muted)}#cms-message{padding:12px;border-radius:8px;background:#eef3f8;margin:12px 0;font-size:13px}
+@media(max-width:760px){.cms-grid{grid-template-columns:1fr}}
+</style></head><body><div id="site-header"></div>
+<section class="page-hero"><div class="container"><div class="breadcrumb"><a href="index.html">Home</a> / Content Management</div><p class="eyebrow">AUTHORISED CONTENT WORKSPACE</p><h1>Content Management</h1><p>Submit official notices and examination timetables for review and publication.</p></div></section>
+<main class="container content-section cms-wrap">
+<div class="content-card"><p id="cms-message" role="status">Checking your institutional account…</p><div id="cms-login" class="cms-hidden"><button id="cms-signin" class="cms-btn">Sign in with Google</button></div>
+<div id="cms-workspace" class="cms-hidden">
+<div class="cms-actions" style="justify-content:space-between;align-items:center"><div><strong id="cms-user"></strong><div class="cms-note" id="cms-role"></div></div><button id="cms-signout" class="cms-btn secondary">Sign out</button></div>
+<div class="cms-grid" style="margin-top:18px">
+<section class="cms-card"><h2>Submit a notice or timetable</h2>
+<form id="cms-upload-form" class="cms-form">
+<label>Content type<select name="type" required><option value="notice">Notice / Circular</option><option value="timetable">Examination Timetable</option></select></label>
+<label>Title<input name="title" maxlength="180" required></label>
+<label>Notice number (if applicable)<input name="noticeNumber" maxlength="100"></label>
+<label>Category<select name="category" required><option>Examination</option><option>Timetable</option><option>Results</option><option>Student Instructions</option><option>Faculty</option><option>General</option><option>CIE</option><option>SEE</option><option>Practical / Oral</option></select></label>
+<label>Applicability (programme, semester, batch)<input name="applicability" maxlength="250" required></label>
+<label>Academic year<input name="academicYear" placeholder="2026–27" maxlength="20" required></label>
+<label>Issue / schedule date<input name="date" type="date" required></label>
+<label>Short description<textarea name="summary" maxlength="700"></textarea></label>
+<label>Approved PDF document<input name="file" type="file" accept="application/pdf,.pdf" required></label>
+<p class="cms-note">PDF only; maximum 15 MB. Uploads remain unpublished until the Dean approves them.</p>
+<button class="cms-btn" type="submit">Submit for Dean's approval</button>
+</form></section>
+<section class="cms-card"><h2 id="queue-heading">My submissions</h2><div id="cms-items">Loading submissions…</div></section>
+</div>
+<section id="cms-review" class="cms-card cms-hidden"><h2>Dean's approval queue</h2><p class="cms-note">Review the document and its applicability before publishing. Rejected submissions remain visible to their submitter.</p><div id="cms-pending">Loading pending submissions…</div></section>
+<section id="cms-users" class="cms-card cms-hidden"><h2>Manage content associates</h2><p class="cms-note">The associate must sign in once with their institutional Google account. Add the exact Firebase UID from Firebase Authentication.</p>
+<form id="cms-user-form" class="cms-form"><label>Associate name<input name="displayName" maxlength="100" required></label><label>Institutional email<input name="email" type="email" maxlength="180" required></label><label>Firebase UID<input name="uid" maxlength="128" required></label><button class="cms-btn" type="submit">Authorise associate</button></form><div id="cms-user-message" class="cms-note"></div></section>
+</div></div>
+</main><div id="site-footer"></div><script src="assets/js/app.js"></script><script type="module" src="assets/js/cms.js"></script></body></html>

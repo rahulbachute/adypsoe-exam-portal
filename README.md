@@ -46,3 +46,4 @@ This is a public static website. Do not store confidential question papers, answ
 - Verify applicability for SPPU-affiliated and autonomous batches.
 - Test all links and PDFs on desktop and mobile.
 - Enable GitHub Pages in repository settings.
+\n\n## Content Management System\n\nThe Dean and authorised associates can manage notices and examination timetables through `cms.html`. Associates submit drafts; only the Dean / content administrator can publish. See [CMS-DEPLOYMENT.md](CMS-DEPLOYMENT.md) for required Firebase setup, security rules, indexes and verification.\n

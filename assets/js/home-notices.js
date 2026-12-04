@@ -1,0 +1,5 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, collection, query, where, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+const db=getFirestore(initializeApp(firebaseConfig)),target=document.getElementById("home-notices");
+if(target){try{const snap=await getDocs(query(collection(db,"contentItems"),where("status","==","published"),where("type","==","notice"),orderBy("date","desc"),limit(5)));const rows=snap.docs.map(d=>d.data());target.innerHTML=rows.length?rows.map(n=>'<a class="notice-item" href="notices.html"><strong>'+String(n.title||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</strong><span class="notice-date">'+String(n.date||"")+'</span></a>').join(""):'<div class="empty-state">No autonomous examination notices have been published yet.</div>'}catch(e){target.innerHTML='<div class="empty-state">Autonomous examination updates will appear here when available.</div>';console.error(e)}}

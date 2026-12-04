@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, collection, addDoc, updateDoc, setDoc, query, where, orderBy, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+import { getStorage, ref, uploadBytes, getBlob } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 import { firebaseConfig } from "./firebase-config.js";
 const $=id=>document.getElementById(id), message=$("cms-message");
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app),provider=new GoogleAuthProvider();
@@ -14,7 +14,7 @@ function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function dateLabel(v){if(!v)return "";const d=new Date(v+"T00:00:00");return Number.isNaN(d.getTime())?v:d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});}
 function statusTag(s){return '<span class="cms-status '+esc(s)+'">'+esc(s)+'</span>'}
 function itemCard(item,id,review=false){
- const link=item.fileUrl?'<p><a class="card-link" href="'+esc(item.fileUrl)+'" target="_blank" rel="noopener noreferrer">View submitted PDF ↗</a></p>':'';
+ const link=item.filePath?'<p><button class="cms-btn secondary" data-download="'+esc(item.filePath)+'">View submitted PDF ↗</button></p>':'';
  const actions=review&&item.status==="draft"?'<div class="cms-actions"><button class="cms-btn" data-approve="'+esc(id)+'">Approve &amp; publish</button><button class="cms-btn danger" data-reject="'+esc(id)+'">Reject</button></div>':'';
  const note=item.reviewNote?'<p class="cms-note">Dean feedback: '+esc(item.reviewNote)+'</p>':'';
  return '<article class="cms-item"><h3>'+esc(item.title)+'</h3><div class="cms-meta">'+esc(item.type)+' · '+esc(item.category)+' · '+esc(item.applicability)+' · '+esc(item.academicYear)+' · '+dateLabel(item.date)+'</div>'+statusTag(item.status)+link+note+actions+'</article>';
@@ -50,13 +50,15 @@ $("cms-upload-form").addEventListener("submit",async e=>{
   const created=await addDoc(collection(db,"contentItems"),item);
   const path="cms/"+created.id+"/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
   const uploaded=await uploadBytes(ref(storage,path),file,{contentType:"application/pdf",customMetadata:{contentId:created.id}});
-  const url=await getDownloadURL(uploaded.ref);
-  await updateDoc(doc(db,"contentItems",created.id),{filePath:path,fileUrl:url});
+  await updateDoc(doc(db,"contentItems",created.id),{filePath:path});
   form.reset();say("Submitted successfully. The item is saved as a draft and is not public until the Dean approves it.");await refresh();
  }catch(err){say("Submission failed: "+(err.message||err));}
  finally{submit.disabled=false}
 });
+async function downloadPrivatePdf(path){try{const blob=await getBlob(ref(storage,path));const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(err){say("Could not open PDF: "+err.message)}}
+$("cms-items").addEventListener("click",e=>{const b=e.target.closest("[data-download]");if(b)downloadPrivatePdf(b.dataset.download)});
 $("cms-pending").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-download]");if(b){await downloadPrivatePdf(b.dataset.download);return}
  const approve=e.target.closest("[data-approve]"),reject=e.target.closest("[data-reject]");
  try{if(approve)await setStatus(approve.dataset.approve,"published");if(reject)await setStatus(reject.dataset.reject,"rejected")}catch(err){say("Review action failed: "+err.message)}
 });

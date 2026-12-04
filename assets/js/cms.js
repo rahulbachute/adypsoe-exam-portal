@@ -25,8 +25,6 @@ function initBridge() {
   bridgeFrame.title = "Secure CMS backend bridge";
   bridgeFrame.setAttribute("aria-hidden","true");
   bridgeFrame.style.cssText = "position:absolute;width:1px;height:1px;border:0;left:-10000px;top:-10000px";
-  bridgeFrame.src = SCRIPT_URL + "?bridge=1";
-  document.body.appendChild(bridgeFrame);
   window.addEventListener("message", event => {
     if (!bridgeFrame || event.source !== bridgeFrame.contentWindow || !event.data) return;
     const data = event.data;
@@ -37,6 +35,8 @@ function initBridge() {
     if (data.response && data.response.ok) request.resolve(data.response.result);
     else request.reject(new Error(data.response?.error || "CMS backend request failed."));
   });
+  bridgeFrame.src = SCRIPT_URL + "?bridge=1";
+  document.body.appendChild(bridgeFrame);
 }
 
 function backendRequest(payload) {

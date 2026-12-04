@@ -8,7 +8,7 @@ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),s
 provider.setCustomParameters({prompt:"select_account"});
 let currentAccess=null,currentUser=null;
 const deanRoles=["super_admin","content_dean"];
-const isDean=()=>!!currentAccess&&deanRoles.includes(currentAccess.role);
+const isDean=()=>!!currentAccess&&deanRoles.includes(currentAccess.role);\nconst canApprove=()=>isDean()||currentAccess?.role==="content_approver";
 function say(s){message.textContent=s}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function dateLabel(v){if(!v)return "";const d=new Date(v+"T00:00:00");return Number.isNaN(d.getTime())?v:d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});}
@@ -77,8 +77,8 @@ onAuthStateChanged(auth,async user=>{
   const snap=await getDoc(doc(db,"authorisedUsers",user.uid));if(!snap.exists())throw new Error("This account has not been authorised for content management.");
   currentAccess=snap.data();if(currentAccess.active!==true||!["super_admin","content_dean","content_associate","content_approver"].includes(currentAccess.role))throw new Error("Your account does not have content-management permission.");
   $("cms-login").classList.add("cms-hidden");$("cms-workspace").classList.remove("cms-hidden");
-  $("cms-user").textContent=currentAccess.displayName||user.email;$("cms-role").textContent=currentAccess.role==="content_associate"?"Associate – submissions require Dean approval":"Dean / Content Administrator";
-  if(isDean()){$("cms-review").classList.remove("cms-hidden");$("cms-users").classList.remove("cms-hidden");$("queue-heading").textContent="All my submissions and drafts"}
-  say("Signed in and authorised. All associate submissions require approval by a Dean or a person delegated by the Dean.");await refresh();
+  $("cms-user").textContent=currentAccess.displayName||user.email;$("cms-role").textContent=currentAccess.role==="content_associate"?"Associate – upload drafts only":currentAccess.role==="content_approver"?"Content Approver – review, approve and publish":"Dean / Content Administrator";
+  if(canApprove()){$("cms-review").classList.remove("cms-hidden");$("queue-heading").textContent="My submissions and drafts"}\n  if(isDean())$("cms-users").classList.remove("cms-hidden");
+  say("Signed in and authorised. Associate submissions require approval by the Dean or a person delegated by the Dean.");await refresh();
  }catch(err){currentAccess=null;say(err.message);await signOut(auth);$("cms-login").classList.remove("cms-hidden")}
 });

@@ -31,12 +31,12 @@ function reject(res, code, message) {
 
 exports.submitExaminationGrievance = onRequest({
   region: "us-central1",
-  enforceAppCheck: true,
   cors: ["https://rahulbachute.github.io"],
   maxInstances: 5,
   timeoutSeconds: 60,
   memory: "256MiB"
 }, async (req, res) => {
+  let uploadedAttachmentPath = "";
   if (req.method !== "POST") return reject(res, 405, "Only POST requests are accepted.");
   try {
     const body = req.body || {};
@@ -107,6 +107,10 @@ exports.submitExaminationGrievance = onRequest({
     const docRef = await db.collection("examinationGrievances").add(record);
     return res.status(201).json({ success: true, referenceNumber, caseId: docRef.id });
   } catch (error) {
+    if (uploadedAttachmentPath) {
+      await bucket.file(uploadedAttachmentPath).delete({ ignoreNotFound: true }).catch(cleanupError =>
+        console.error("Could not clean up an unlinked grievance attachment:", cleanupError));
+    }
     if (error.message === "RATE_LIMIT") return reject(res, 429, "Too many submissions have been received from this network. Please try again after some time or contact the Examination Cell.");
     console.error("Examination grievance submission failed:", error);
     return reject(res, 500, "The grievance could not be submitted at this time. Please try again later or contact the Examination Cell.");

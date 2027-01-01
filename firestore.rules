@@ -55,25 +55,9 @@ service cloud.firestore {
       allow delete: if contentDean();
     }
     match /examinationGrievances/{grievanceId} {
-      allow create: if signedIn()
-        && request.resource.data.submittedBy == request.auth.uid
-        && request.resource.data.email == request.auth.token.email
-        && request.resource.data.status == 'Submitted'
-        && request.resource.data.declaration == true
-        && request.resource.data.keys().hasOnly([
-          'referenceNumber','studentName','prn','rollNo','email','mobile','programme','department',
-          'yearSemester','division','examType','academicYear','courseName','courseCode','examDate',
-          'seatNo','category','description','relief','status','assignedTo','submittedBy','submittedAt',
-          'attachmentPath','attachmentName','declaration'
-        ])
-        && request.resource.data.description is string
-        && request.resource.data.description.size() >= 30
-        && request.resource.data.description.size() <= 5000
-        && request.resource.data.relief is string
-        && request.resource.data.relief.size() >= 10
-        && request.resource.data.relief.size() <= 2000;
+      // All public submissions are written by the trusted Cloud Function using the Admin SDK.
+      allow create, update, delete: if false;
       allow get, list: if grievanceStaff();
-      allow update, delete: if false;
     }
     match /{document=**} { allow read, write: if false; }
   }

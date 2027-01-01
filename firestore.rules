@@ -14,6 +14,12 @@ service cloud.firestore {
     function contentApprover() {
       return activeStaff() && get(userPath(request.auth.uid)).data.role in ['super_admin','content_dean','content_approver'];
     }
+    function grievanceStaff() {
+      return signedIn() && exists(userPath(request.auth.uid))
+        && get(userPath(request.auth.uid)).data.active == true
+        && get(userPath(request.auth.uid)).data.allowedTools is list
+        && get(userPath(request.auth.uid)).data.allowedTools.hasAny(['examination-grievances']);
+    }
     match /authorisedUsers/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list: if false;
@@ -47,6 +53,11 @@ service cloud.firestore {
             && request.resource.data.status == 'draft'
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['filePath','fileUrl','fileName','summary','title','noticeNumber','category','applicability','academicYear','date','type']));
       allow delete: if contentDean();
+    }
+    match /examinationGrievances/{grievanceId} {
+      // All public submissions are written by the trusted Cloud Function using the Admin SDK.
+      allow create, update, delete: if false;
+      allow get, list: if grievanceStaff();
     }
     match /{document=**} { allow read, write: if false; }
   }

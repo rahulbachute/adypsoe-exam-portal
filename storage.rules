@@ -22,5 +22,17 @@ service firebase.storage {
       allow update: if false;
       allow delete: if staff() && (reviewer() || item().createdBy == request.auth.uid && item().status == 'draft');
     }
+    match /examination-grievances/{grievanceId}/{fileName} {
+      function grievanceStaff() {
+        return signedIn()
+          && firestore.exists(/databases/(default)/documents/authorisedUsers/$(request.auth.uid))
+          && firestore.get(/databases/(default)/documents/authorisedUsers/$(request.auth.uid)).data.active == true
+          && firestore.get(/databases/(default)/documents/authorisedUsers/$(request.auth.uid)).data.allowedTools is list
+          && firestore.get(/databases/(default)/documents/authorisedUsers/$(request.auth.uid)).data.allowedTools.hasAny(['examination-grievances']);
+      }
+      // Uploads are performed only by the trusted Cloud Function. Students cannot read case evidence.
+      allow read: if grievanceStaff();
+      allow create, update, delete: if false;
+    }
   }
 }

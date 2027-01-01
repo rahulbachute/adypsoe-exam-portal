@@ -27,6 +27,7 @@ service firebase.storage {
         return signedIn()
           && firestore.exists(/databases/(default)/documents/authorisedUsers/$(request.auth.uid))
           && firestore.get(/databases/(default)/documents/authorisedUsers/$(request.auth.uid)).data.active == true
+          && firestore.get(/databases/(default)/documents/authorisedUsers/$(request.auth.uid)).data.allowedTools is list
           && firestore.get(/databases/(default)/documents/authorisedUsers/$(request.auth.uid)).data.allowedTools.hasAny(['examination-grievances']);
       }
       // Uploads are performed only by the trusted Cloud Function. Students cannot read case evidence.

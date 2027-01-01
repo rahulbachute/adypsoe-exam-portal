@@ -1,13 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { initializeAppCheck, ReCaptchaV3Provider, getToken } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
-import { firebaseConfig } from "./firebase-config.js";
 
 const $ = id => document.getElementById(id);
-const app = initializeApp(firebaseConfig);
-
-// Replace this with the reCAPTCHA v3 site key registered for the portal domain.
-// The matching secret is not placed in this file; Firebase App Check manages verification.
-const RECAPTCHA_SITE_KEY = "REPLACE_WITH_RECAPTCHA_V3_SITE_KEY";
 const SUBMISSION_ENDPOINT = "https://us-central1-adypsoe-exam-portal.cloudfunctions.net/submitExaminationGrievance";
 const appCheck = initializeAppCheck(app, {
   provider: new ReCaptchaV3Provider(RECAPTCHA_SITE_KEY),
@@ -72,7 +65,10 @@ $("grv-form").addEventListener("submit", async event => {
       declaration: $("declaration").checked
     };
 
-    if (!payload.courseName || !payload.courseCode) {\n      status($("grv-submit-status"), "Please select a course from the list before submitting.", "error");\n      return;\n    }\n\n    if (file && file.size > 0) {
+    if (!payload.courseName || !payload.courseCode) {
+      status($("grv-submit-status"), "Please select a course from the list before submitting.", "error");
+      return;
+    }\n\n    if (file && file.size > 0) {
       payload.attachment = {
         name: file.name,
         contentType: file.type,
@@ -80,12 +76,10 @@ $("grv-form").addEventListener("submit", async event => {
       };
     }
 
-    const tokenResult = await getToken(appCheck, false);
     const response = await fetch(SUBMISSION_ENDPOINT, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
-        "X-Firebase-AppCheck": tokenResult.token
+        "Content-Type": "application/json"
       },
       body: JSON.stringify(payload)
     });

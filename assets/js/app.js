@@ -3,7 +3,7 @@ const erpUrl="https://adypsoe.org/login.php";
 const instituteUrl="https://www.adypsoe.in/";
 const navGroups=[
  {label:"Home",items:[["Home","index.html"]]},
- {label:"Students",items:[["Student Corner","student-corner.html"],["Student Examination Handbook","student-examination-handbook.html"],["Examination App",appUrl]]},
+ {label:"Students",items:[["Student Corner","student-corner.html"],["Student Examination Handbook","student-examination-handbook.html"],["Examination Grievance","examination-grievance.html"],["Examination App",appUrl]]},
  {label:"Faculty",items:[["Faculty Corner","faculty-corner.html"],["Faculty Examination Guidelines","faculty-examination-guidelines.html"],["CIE-I MidSem Guidelines","cie-i-guidelines.html"],["CIE-II CCE Guidelines","cie-ii-guidelines.html"]]},
  {label:"Examination",items:[["Notices & Circulars","notices.html"],["Autonomous Timetable","timetable.html"],["Autonomous Framework","autonomous-examination.html"],["Examination Regulations","examination-regulations.html"],["Downloads","downloads.html"]]},
  {label:"Examination Tools",items:[["Examination Tools","tools.html"],["Tools Login","login.html"]]},

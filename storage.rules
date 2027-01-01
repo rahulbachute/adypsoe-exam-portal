@@ -23,21 +23,15 @@ service firebase.storage {
       allow delete: if staff() && (reviewer() || item().createdBy == request.auth.uid && item().status == 'draft');
     }
     match /examination-grievances/{grievanceId}/{fileName} {
-      function grievance() { return firestore.get(/databases/(default)/documents/examinationGrievances/$(grievanceId)).data; }
       function grievanceStaff() {
         return signedIn()
           && firestore.exists(/databases/(default)/documents/authorisedUsers/$(request.auth.uid))
           && firestore.get(/databases/(default)/documents/authorisedUsers/$(request.auth.uid)).data.active == true
           && firestore.get(/databases/(default)/documents/authorisedUsers/$(request.auth.uid)).data.allowedTools.hasAny(['examination-grievances']);
       }
-      allow create: if signedIn()
-        && firestore.exists(/databases/(default)/documents/examinationGrievances/$(grievanceId))
-        && grievance().submittedBy == request.auth.uid
-        && request.resource.size < 5 * 1024 * 1024
-        && request.resource.contentType.matches('application/pdf|image/jpeg|image/png');
-      allow read: if firestore.exists(/databases/(default)/documents/examinationGrievances/$(grievanceId))
-        && (grievance().submittedBy == request.auth.uid || grievanceStaff());
-      allow update, delete: if false;
+      // Uploads are performed only by the trusted Cloud Function. Students cannot read case evidence.
+      allow read: if grievanceStaff();
+      allow create, update, delete: if false;
     }
   }
 }

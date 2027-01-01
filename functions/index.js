@@ -71,7 +71,7 @@ exports.submitExaminationGrievance = onRequest({
       throw new Error("RATE_CHECK_FAILED");
     });
 
-    let attachmentPath = "", attachmentName = "";\n    let uploadedAttachmentPath = "";
+    let attachmentPath = "", attachmentName = "";
     if (body.attachment) {
       const attachment = body.attachment;
       if (!ALLOWED_TYPES.has(attachment.contentType) || typeof attachment.data !== "string" || !attachment.data) {

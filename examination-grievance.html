@@ -34,8 +34,9 @@
 <div class="grv-grid">
 <div class="grv-field"><label for="examType">Examination / assessment *</label><select id="examType" name="examType" required><option value="">Select</option><option>CIE-1 / MSE</option><option>CIE-2 / CCE</option><option>Semester-End Examination (SEE)</option><option>Practical Examination</option><option>Oral Examination</option><option>Term Work</option><option>Project Assessment</option><option>Re-examination</option><option>Summer Examination</option><option>Other examination-related process</option></select></div>
 <div class="grv-field"><label for="academicYear">Academic year *</label><select id="academicYear" name="academicYear" required><option value="">Select</option><option>2026–27</option><option>2027–28</option><option>Other</option></select></div>
-<div class="grv-field"><label for="courseName">Course / Subject name</label><input id="courseName" name="courseName" maxlength="150"></div>
-<div class="grv-field"><label for="courseCode">Course code</label><input id="courseCode" name="courseCode" maxlength="40"></div>
+<div class="grv-field"><label for="programmeCourse">Programme *</label><select id="programmeCourse" name="programmeCourse" required><option value="">Select programme first</option><option value="B.Tech">B.Tech</option><option value="M.Tech">M.Tech</option></select></div>
+<div class="grv-field"><label for="courseName">Course / Subject name *</label><select id="courseName" name="courseName" required disabled><option value="">Select programme first</option></select></div>
+<div class="grv-field"><label for="courseCode">Course code</label><input id="courseCode" name="courseCode" maxlength="40" readonly></div>
 <div class="grv-field"><label for="examDate">Date of examination / event *</label><input id="examDate" name="examDate" type="date" required></div>
 <div class="grv-field"><label for="seatNo">Examination seat number (if applicable)</label><input id="seatNo" name="seatNo" maxlength="40"></div>
 </div></section>
@@ -53,4 +54,69 @@
 </form>
 <section id="grv-confirmation" class="grv-card grv-hidden"><h2>Grievance submitted</h2><p>Your grievance has been recorded successfully. Please retain the reference number for future correspondence.</p><p class="grv-ref" id="grv-reference"></p><p class="grv-small">The submission will be reviewed for jurisdiction and completeness. Submission is not a decision on the merits of the grievance.</p><button class="btn btn-navy" id="grv-new" type="button">Submit another grievance</button></section>
 <section class="grv-card"><h2>Need assistance?</h2><p class="grv-help">For assistance with access to this form, contact the Examination Cell through the official institutional channel published on the portal.</p><a href="contact.html" class="card-link">Examination Section contact →</a></section>
-</main><div id="site-footer"></div><script src="assets/js/app.js"></script><script type="module" src="assets/js/grievance.js"></script></body></html>
+</main><div id="site-footer"></div><script src="assets/js/app.js"></script><script type="module" src="assets/js/grievance.js"></script>
+<script>
+(function () {
+  const courses = {
+    "B.Tech": [
+      ["Engineering Mathematics-I","2601BSC101-TH","Theory"],["Engineering Mathematics-I","2601BSC101-TW","Tutorial"],
+      ["Engineering Physics","2601BSC102-TH","Theory"],["Engineering Chemistry","2601BSC103-TH","Theory"],
+      ["Engineering Physics","2601BSC102-TW","Practical"],["Engineering Chemistry","2601BSC103-TW","Practical"],
+      ["Basic Electronics Engineering","2601ESC104-TH","Theory"],["Basic Electrical Engineering","2601ESC105-TH","Theory"],
+      ["Basic Electronics Engineering","2601ESC104-TW","Practical"],["Basic Electrical Engineering","2601ESC105-TW","Practical"],
+      ["Engineering Mechanics","2601ESC106-TH","Theory"],["Engineering Graphics","2601ESC107-TH","Theory"],
+      ["Engineering Mechanics","2601ESC106-TW","Practical"],["Engineering Graphics","2601ESC107-TW","Practical"],
+      ["Fundamentals of Programming Languages","2601ESC108-TH","Theory"],["Fundamentals of Programming Languages","2601ESC108-TW","Practical"],
+      ["Professional Communication Skills","2601AEC109","Practical"],["Holistic Health Values & Wellness","2601CC110","Practical"],
+      ["Design Thinking and Idea Lab","2601VSL111","Practical"],["Manufacturing Practice Workshop","2601VSL112","Practical"],
+      ["Engineering Physics","2601BSC117-TH","Theory"],["Engineering Physics","2601BSC117-TW","Practical"],
+      ["Engineering Chemistry","2601BSC118-TH","Theory"],["Engineering Chemistry","2601BSC118-TW","Practical"],
+      ["Basic Electronics Engineering","2601ESC119-TH","Theory"],["Basic Electronics Engineering","2601ESC119-TW","Practical"],
+      ["Engineering Mechanics","2601ESC121-TH","Theory"],["Engineering Mechanics","2601ESC121-TW","Practical"],
+      ["Engineering Graphics","2601ESC122-TH","Theory"],["Engineering Graphics","2601ESC122-TW","Practical"],
+      ["Fundamentals of Programming Language","2601ESC123-TW","Practical"],["Basic Electrical Engineering","2601ESC120-TH","Theory"],
+      ["Basic Electrical Engineering","2601ESC120-TW","Practical"],["Fundamentals of Programming Language","2601ESC123-TH","Theory"]
+    ],
+    "M.Tech": [
+      ["Construction Management and Project Planning","2607PCC501","Theory"],["Construction Technology","2607PCC502","Theory"],
+      ["Total Quality Management","2607PCC503","Theory"],["Material Management","2607PEC504","Theory"],
+      ["Practical-I on Core Subjects","2607PCC526","Practical"],["Real Estate Practices and Management","2607PEC505A","Theory"],
+      ["Practical-II on Elective Subject","2607PEC527","Practical"],["Advanced Stress And Strain Analysis","2611PCC501","Theory"],
+      ["Lab Practical-I","2611CCL501","Practical"],["Mechanical Vibration Analysis","2611PCC502","Theory"],
+      ["Mechanical Behavior Of Engineering Materials","2611PCC503","Theory"],["Optimization Techniques","2611PCC504","Theory"],
+      ["Project Management & Technology Transfer","2611PEC501A","Theory"],["Sustainable Construction Materials","2607PEC505B","Theory"],
+      ["Digital VLSI Design","2605PCC501","Theory"],["Reconfigurable Computing","2605PCC502","Theory"],
+      ["Embedded System Design","2605PCC503","Theory"],["VLSI Chip Design and Fabrication","2605PCC504","Theory"],
+      ["VLSI Embedded Laboratory-I","2605PCC526","Practical"],["Embedded Signal Processing Architectures","2605PEC505A","Theory"],
+      ["Probability and Statistics","2604PCC501","Theory"],["Skill Based Laboratory - I","2605PEC527","Practical"],
+      ["Advanced Algorithms","2604PCC502","Theory"],["Machine Learning","2604PCC503","Theory"],
+      ["Distributed Computing","2604PCC504","Theory"],["Computational Laboratory - I","2604PCC526","Practical"],
+      ["Business Intelligence","2604OE505B","Theory"],["Skill Based Laboratory - I","2604PEC527","Practical"],
+      ["Business Intelligence","2604PEC505B","Theory"],["Theory of Elasticity and Plasticity","2608PCC501","Theory"],
+      ["Structural Dynamics","2608PCC502","Theory"],["Structural Mechanics","2608PCC503","Theory"],
+      ["Design of Prestressed Concrete Structures","2608PCC504","Theory"],["Practical I","2608PCC526","Practical"],
+      ["Design of Industrial Steel Structures","2608PEC505A","Theory"],["Practical II","2608PEC527","Practical"],
+      ["Professional Communication Skills","AEC-101","Theory"],["Introduction to constitution of India","2611VSE501","Tutorial"]
+    ]
+  };
+  const programme = document.getElementById("programmeCourse");
+  const course = document.getElementById("courseName");
+  const code = document.getElementById("courseCode");
+  programme.addEventListener("change", function () {
+    course.innerHTML = '<option value="">Select course</option>';
+    code.value = "";
+    course.disabled = !this.value;
+    (courses[this.value] || []).forEach(function (item) {
+      const option = document.createElement("option");
+      option.value = item[1];
+      option.textContent = item[0] + " — " + item[1] + " (" + item[2] + ")";
+      option.dataset.courseName = item[0];
+      course.appendChild(option);
+    });
+  });
+  course.addEventListener("change", function () {
+    const selected = this.options[this.selectedIndex];
+    code.value = this.value || "";
+  });
+})();
+</script></body></html>

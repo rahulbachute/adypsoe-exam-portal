@@ -32,7 +32,7 @@ function reject(res, code, message) {
 exports.submitExaminationGrievance = onRequest({
   region: "us-central1",
   enforceAppCheck: true,
-  cors: true,
+  cors: ["https://rahulbachute.github.io"],
   maxInstances: 5,
   timeoutSeconds: 60,
   memory: "256MiB"
@@ -87,7 +87,7 @@ exports.submitExaminationGrievance = onRequest({
         resumable: false,
         metadata: { contentType: attachment.contentType, cacheControl: "private, max-age=0, no-transform" }
       });
-      data._pendingCaseId = caseId;
+      uploadedAttachmentPath = attachmentPath;
     }
 
     const referenceNumber = "ADY-GRV-" + new Date().getFullYear() + "-" +

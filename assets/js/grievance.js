@@ -62,8 +62,8 @@ $("grv-form").addEventListener("submit", async event => {
       division: String(fd.get("division")).trim(),
       examType: String(fd.get("examType")),
       academicYear: String(fd.get("academicYear")),
-      courseName: String(fd.get("courseName")).trim(),
-      courseCode: String(fd.get("courseCode")).trim(),
+      courseName: String($("courseName").selectedOptions[0]?.dataset.courseName || "").trim(),
+      courseCode: String($("courseName").value || "").trim(),
       examDate: String(fd.get("examDate")),
       seatNo: String(fd.get("seatNo")).trim(),
       category: String(fd.get("category")),
@@ -72,7 +72,7 @@ $("grv-form").addEventListener("submit", async event => {
       declaration: $("declaration").checked
     };
 
-    if (file && file.size > 0) {
+    if (!payload.courseName || !payload.courseCode) {\n      status($("grv-submit-status"), "Please select a course from the list before submitting.", "error");\n      return;\n    }\n\n    if (file && file.size > 0) {
       payload.attachment = {
         name: file.name,
         contentType: file.type,
